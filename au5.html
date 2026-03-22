@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Crop Market Strategy Engine</title>
+
+<link rel="stylesheet" href="au5.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<header>
+<h1>Crop Market Strategy Engine</h1>
+<p>Market Simulation for Farmers</p>
+</header>
+
+<div class="container">
+
+<h2>Simulation Inputs</h2>
+
+<div class="form">
+
+<label>Number of Farmers</label>
+<input type="number" id="farmers">
+
+<label>Region</label>
+<select id="region">
+<option>Andhra Pradesh</option>
+<option>Punjab</option>
+<option>Maharashtra</option>
+<option>Tamil Nadu</option>
+</select>
+
+<label>Crop Category</label>
+<select id="cropType">
+<option value="short">Short Term Crop</option>
+<option value="long">Long Term Crop</option>
+</select>
+
+<label>Select Crop</label>
+<select id="crop">
+<option>Tomato</option>
+<option>Potato</option>
+<option>Carrot</option>
+<option>Onion</option>
+<option>Rice</option>
+<option>Wheat</option>
+<option>Maize</option>
+</select>
+
+<label>Production per Acre (tons)</label>
+<input type="number" id="production">
+
+<label>Cost per Acre (₹)</label>
+<input type="number" id="cost">
+
+<button onclick="runSimulation()">Run Simulation</button>
+
+</div>
+
+
+<div class="result">
+
+<h2>Financial Result</h2>
+
+<p>Revenue : ₹ <span id="revenue">0</span></p>
+<p>Total Cost : ₹ <span id="totalCost">0</span></p>
+<p id="profitText">Profit / Loss : ₹ <span id="profit">0</span></p>
+
+</div>
+
+
+<div class="formula">
+
+<h3>Formula Used</h3>
+
+<p>Total Production = Farmers × Production per Acre</p>
+<p>Market Price = Base Price / (1 + Total Production / Demand Factor)</p>
+<p>Revenue = Total Production × Market Price</p>
+<p>Profit / Loss = Revenue − Total Cost</p>
+
+</div>
+
+
+<div class="graphs">
+
+<h2>Profit / Loss Analysis</h2>
+<canvas id="profitChart"></canvas>
+
+<h2>Crop Distribution</h2>
+<canvas id="distributionChart"></canvas>
+
+<h2>Profit Trend Line Graph</h2>
+<canvas id="lineChart"></canvas>
+
+</div>
+
+</div>
+
+
+<script>
+
+let profitChart
+let distributionChart
+let lineChart
+
+
+function runSimulation(){
+
+let farmers = Number(document.getElementById("farmers").value)
+let production = Number(document.getElementById("production").value)
+let cost = Number(document.getElementById("cost").value)
+let crop = document.getElementById("crop").value
+
+
+let cropPrices = {
+
+Tomato:18000,
+Potato:15000,
+Carrot:12000,
+Onion:17000,
+Rice:22000,
+Wheat:20000,
+Maize:16000
+
+}
+
+let demandFactor = 5000
+
+let totalProduction = farmers * production
+
+let basePrice = cropPrices[crop]
+
+let marketPrice = basePrice / (1 + totalProduction / demandFactor)
+
+let revenue = totalProduction * marketPrice
+
+let totalCost = farmers * cost
+
+let profit = revenue - totalCost
+
+
+document.getElementById("revenue").innerText = Math.round(revenue)
+document.getElementById("totalCost").innerText = Math.round(totalCost)
+
+
+if(profit >= 0){
+
+document.getElementById("profitText").innerHTML =
+"Profit : ₹ <span id='profit'>" + Math.round(profit) + "</span>"
+
+}
+else{
+
+document.getElementById("profitText").innerHTML =
+"Loss : ₹ <span id='profit'>" + Math.round(Math.abs(profit)) + "</span>"
+
+}
+
+
+/* BAR GRAPH */
+
+if(profitChart){
+profitChart.destroy()
+}
+
+profitChart = new Chart(document.getElementById("profitChart"),{
+
+type:'bar',
+
+data:{
+labels:["Revenue","Cost","Profit/Loss"],
+datasets:[{
+label:"₹ Amount",
+data:[revenue,totalCost,profit],
+backgroundColor:["green","orange","blue"]
+}]
+}
+
+})
+
+
+/* PIE GRAPH */
+
+let crops = ["Tomato","Potato","Carrot","Rice","Wheat","Maize"]
+
+let distribution = crops.map(()=>Math.floor(Math.random()*farmers))
+
+if(distributionChart){
+distributionChart.destroy()
+}
+
+distributionChart = new Chart(document.getElementById("distributionChart"),{
+
+type:'pie',
+
+data:{
+labels:crops,
+datasets:[{
+data:distribution
+}]
+}
+
+})
+
+
+/* LINE GRAPH */
+
+let farmerLevels = [10,50,100,200,500,1000]
+
+let profitTrend = farmerLevels.map(f => {
+
+let prod = f * production
+
+let price = basePrice / (1 + prod/demandFactor)
+
+let rev = prod * price
+
+let c = f * cost
+
+return rev - c
+
+})
+
+
+if(lineChart){
+lineChart.destroy()
+}
+
+lineChart = new Chart(document.getElementById("lineChart"),{
+
+type:'line',
+
+data:{
+labels:farmerLevels,
+datasets:[{
+label:"Profit / Loss Trend",
+data:profitTrend,
+borderColor:"blue",
+fill:false,
+tension:0.3
+}]
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
